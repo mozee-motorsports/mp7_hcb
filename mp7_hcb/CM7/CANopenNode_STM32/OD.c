@@ -24,31 +24,24 @@
 *******************************************************************************/
 OD_ATTR_PERSIST_COMM OD_PERSIST_COMM_t OD_PERSIST_COMM = {
     .x1000_deviceType = 0x00000000,
-    .x1005_COB_ID_SYNCMessage = 0x00000080,
-    .x1006_communicationCyclePeriod = 0x00000000,
+    .x1005_COB_ID_SYNCMessage = 0x40000080,
+    .x1006_communicationCyclePeriod = 10000U, // 100 Hz
     .x1007_synchronousWindowLength = 0x00000000,
     .x1012_COB_IDTimeStampObject = 0x00000100,
     .x1014_COB_ID_EMCY = 0x00000080,
     .x1015_inhibitTimeEMCY = 0x0000,
     .x1016_consumerHeartbeatTime_sub0 = 0x08,
-    .x1016_consumerHeartbeatTime = {0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000},
-    .x1017_producerHeartbeatTime = 0x0000,
+    .x1016_consumerHeartbeatTime = {(1U << 16) | 300U},
+    .x1017_producerHeartbeatTime = 100, // 100 ms heartbeat
     .x1018_identity = {
         .highestSub_indexSupported = 0x04,
         .vendor_ID = 0x00000000,
         .productCode = 0x00000000,
         .revisionNumber = 0x00000000,
-        .serialNumber = 0x00000000
-    },
+        .serialNumber = 0x00000000},
     .x1019_synchronousCounterOverflowValue = 0x00,
-    .x1280_SDOClientParameter = {
-        .highestSub_indexSupported = 0x03,
-        .COB_IDClientToServerTx = 0x80000000,
-        .COB_IDServerToClientRx = 0x80000000,
-        .node_IDOfTheSDOServer = 0x01
-    },
-    .x6071_torqueDemand = 0
-};
+    .x1280_SDOClientParameter = {.highestSub_indexSupported = 0x03, .COB_IDClientToServerTx = 0x80000000, .COB_IDServerToClientRx = 0x80000000, .node_IDOfTheSDOServer = 0x01},
+    .x6071_torqueDemand = 0};
 
 OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x1001_errorRegister = 0x00,
@@ -59,16 +52,13 @@ OD_ATTR_RAM OD_RAM_t OD_RAM = {
     .x1200_SDOServerParameter = {
         .highestSub_indexSupported = 0x02,
         .COB_IDClientToServerRx = 0x00000600,
-        .COB_IDServerToClientTx = 0x00000580
-    }
-};
-
-
+        .COB_IDServerToClientTx = 0x00000580}};
 
 /*******************************************************************************
     All OD objects (constant definitions)
 *******************************************************************************/
-typedef struct {
+typedef struct
+{
     OD_obj_var_t o_1000_deviceType;
     OD_obj_var_t o_1001_errorRegister;
     OD_obj_array_t o_1003_pre_definedErrorField;
@@ -93,170 +83,24 @@ static CO_PROGMEM ODObjs_t ODObjs = {
     .o_1000_deviceType = {
         .dataOrig = &OD_PERSIST_COMM.x1000_deviceType,
         .attribute = ODA_SDO_R | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1001_errorRegister = {
-        .dataOrig = &OD_RAM.x1001_errorRegister,
-        .attribute = ODA_SDO_R | ODA_TPDO,
-        .dataLength = 1
-    },
-    .o_1003_pre_definedErrorField = {
-        .dataOrig0 = NULL,
-        .dataOrig = NULL,
-        .attribute0 = ODA_SDO_RW,
-        .attribute = ODA_SDO_R | ODA_MB,
-        .dataElementLength = 4,
-        .dataElementSizeof = sizeof(uint32_t)
-    },
-    .o_1005_COB_ID_SYNCMessage = {
-        .dataOrig = &OD_PERSIST_COMM.x1005_COB_ID_SYNCMessage,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1006_communicationCyclePeriod = {
-        .dataOrig = &OD_PERSIST_COMM.x1006_communicationCyclePeriod,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1007_synchronousWindowLength = {
-        .dataOrig = &OD_PERSIST_COMM.x1007_synchronousWindowLength,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1010_storeParameters = {
-        .dataOrig0 = &OD_RAM.x1010_storeParameters_sub0,
-        .dataOrig = &OD_RAM.x1010_storeParameters[0],
-        .attribute0 = ODA_SDO_R,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataElementLength = 4,
-        .dataElementSizeof = sizeof(uint32_t)
-    },
-    .o_1011_restoreDefaultParameters = {
-        .dataOrig0 = &OD_RAM.x1011_restoreDefaultParameters_sub0,
-        .dataOrig = &OD_RAM.x1011_restoreDefaultParameters[0],
-        .attribute0 = ODA_SDO_R,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataElementLength = 4,
-        .dataElementSizeof = sizeof(uint32_t)
-    },
-    .o_1012_COB_IDTimeStampObject = {
-        .dataOrig = &OD_PERSIST_COMM.x1012_COB_IDTimeStampObject,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1014_COB_ID_EMCY = {
-        .dataOrig = &OD_PERSIST_COMM.x1014_COB_ID_EMCY,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 4
-    },
-    .o_1015_inhibitTimeEMCY = {
-        .dataOrig = &OD_PERSIST_COMM.x1015_inhibitTimeEMCY,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 2
-    },
-    .o_1016_consumerHeartbeatTime = {
-        .dataOrig0 = &OD_PERSIST_COMM.x1016_consumerHeartbeatTime_sub0,
-        .dataOrig = &OD_PERSIST_COMM.x1016_consumerHeartbeatTime[0],
-        .attribute0 = ODA_SDO_R,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataElementLength = 4,
-        .dataElementSizeof = sizeof(uint32_t)
-    },
-    .o_1017_producerHeartbeatTime = {
-        .dataOrig = &OD_PERSIST_COMM.x1017_producerHeartbeatTime,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 2
-    },
-    .o_1018_identity = {
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1018_identity.highestSub_indexSupported,
-            .subIndex = 0,
-            .attribute = ODA_SDO_R,
-            .dataLength = 1
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1018_identity.vendor_ID,
-            .subIndex = 1,
-            .attribute = ODA_SDO_R | ODA_MB,
-            .dataLength = 4
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1018_identity.productCode,
-            .subIndex = 2,
-            .attribute = ODA_SDO_R | ODA_MB,
-            .dataLength = 4
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1018_identity.revisionNumber,
-            .subIndex = 3,
-            .attribute = ODA_SDO_R | ODA_MB,
-            .dataLength = 4
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1018_identity.serialNumber,
-            .subIndex = 4,
-            .attribute = ODA_SDO_R | ODA_MB,
-            .dataLength = 4
-        }
-    },
-    .o_1019_synchronousCounterOverflowValue = {
-        .dataOrig = &OD_PERSIST_COMM.x1019_synchronousCounterOverflowValue,
-        .attribute = ODA_SDO_RW,
-        .dataLength = 1
-    },
-    .o_1200_SDOServerParameter = {
-        {
-            .dataOrig = &OD_RAM.x1200_SDOServerParameter.highestSub_indexSupported,
-            .subIndex = 0,
-            .attribute = ODA_SDO_R,
-            .dataLength = 1
-        },
-        {
-            .dataOrig = &OD_RAM.x1200_SDOServerParameter.COB_IDClientToServerRx,
-            .subIndex = 1,
-            .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
-            .dataLength = 4
-        },
-        {
-            .dataOrig = &OD_RAM.x1200_SDOServerParameter.COB_IDServerToClientTx,
-            .subIndex = 2,
-            .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB,
-            .dataLength = 4
-        }
-    },
-    .o_1280_SDOClientParameter = {
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.highestSub_indexSupported,
-            .subIndex = 0,
-            .attribute = ODA_SDO_R,
-            .dataLength = 1
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.COB_IDClientToServerTx,
-            .subIndex = 1,
-            .attribute = ODA_SDO_RW | ODA_TRPDO | ODA_MB,
-            .dataLength = 4
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.COB_IDServerToClientRx,
-            .subIndex = 2,
-            .attribute = ODA_SDO_RW | ODA_TRPDO | ODA_MB,
-            .dataLength = 4
-        },
-        {
-            .dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.node_IDOfTheSDOServer,
-            .subIndex = 3,
-            .attribute = ODA_SDO_RW,
-            .dataLength = 1
-        }
-    },
-    .o_6071_torqueDemand = {
-        .dataOrig = &OD_PERSIST_COMM.x6071_torqueDemand,
-        .attribute = ODA_SDO_RW | ODA_MB,
-        .dataLength = 2
-    }
-};
-
+        .dataLength = 4},
+    .o_1001_errorRegister = {.dataOrig = &OD_RAM.x1001_errorRegister, .attribute = ODA_SDO_R | ODA_TPDO, .dataLength = 1},
+    .o_1003_pre_definedErrorField = {.dataOrig0 = NULL, .dataOrig = NULL, .attribute0 = ODA_SDO_RW, .attribute = ODA_SDO_R | ODA_MB, .dataElementLength = 4, .dataElementSizeof = sizeof(uint32_t)},
+    .o_1005_COB_ID_SYNCMessage = {.dataOrig = &OD_PERSIST_COMM.x1005_COB_ID_SYNCMessage, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 4},
+    .o_1006_communicationCyclePeriod = {.dataOrig = &OD_PERSIST_COMM.x1006_communicationCyclePeriod, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 4},
+    .o_1007_synchronousWindowLength = {.dataOrig = &OD_PERSIST_COMM.x1007_synchronousWindowLength, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 4},
+    .o_1010_storeParameters = {.dataOrig0 = &OD_RAM.x1010_storeParameters_sub0, .dataOrig = &OD_RAM.x1010_storeParameters[0], .attribute0 = ODA_SDO_R, .attribute = ODA_SDO_RW | ODA_MB, .dataElementLength = 4, .dataElementSizeof = sizeof(uint32_t)},
+    .o_1011_restoreDefaultParameters = {.dataOrig0 = &OD_RAM.x1011_restoreDefaultParameters_sub0, .dataOrig = &OD_RAM.x1011_restoreDefaultParameters[0], .attribute0 = ODA_SDO_R, .attribute = ODA_SDO_RW | ODA_MB, .dataElementLength = 4, .dataElementSizeof = sizeof(uint32_t)},
+    .o_1012_COB_IDTimeStampObject = {.dataOrig = &OD_PERSIST_COMM.x1012_COB_IDTimeStampObject, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 4},
+    .o_1014_COB_ID_EMCY = {.dataOrig = &OD_PERSIST_COMM.x1014_COB_ID_EMCY, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 4},
+    .o_1015_inhibitTimeEMCY = {.dataOrig = &OD_PERSIST_COMM.x1015_inhibitTimeEMCY, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 2},
+    .o_1016_consumerHeartbeatTime = {.dataOrig0 = &OD_PERSIST_COMM.x1016_consumerHeartbeatTime_sub0, .dataOrig = &OD_PERSIST_COMM.x1016_consumerHeartbeatTime[0], .attribute0 = ODA_SDO_R, .attribute = ODA_SDO_RW | ODA_MB, .dataElementLength = 4, .dataElementSizeof = sizeof(uint32_t)},
+    .o_1017_producerHeartbeatTime = {.dataOrig = &OD_PERSIST_COMM.x1017_producerHeartbeatTime, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 2},
+    .o_1018_identity = {{.dataOrig = &OD_PERSIST_COMM.x1018_identity.highestSub_indexSupported, .subIndex = 0, .attribute = ODA_SDO_R, .dataLength = 1}, {.dataOrig = &OD_PERSIST_COMM.x1018_identity.vendor_ID, .subIndex = 1, .attribute = ODA_SDO_R | ODA_MB, .dataLength = 4}, {.dataOrig = &OD_PERSIST_COMM.x1018_identity.productCode, .subIndex = 2, .attribute = ODA_SDO_R | ODA_MB, .dataLength = 4}, {.dataOrig = &OD_PERSIST_COMM.x1018_identity.revisionNumber, .subIndex = 3, .attribute = ODA_SDO_R | ODA_MB, .dataLength = 4}, {.dataOrig = &OD_PERSIST_COMM.x1018_identity.serialNumber, .subIndex = 4, .attribute = ODA_SDO_R | ODA_MB, .dataLength = 4}},
+    .o_1019_synchronousCounterOverflowValue = {.dataOrig = &OD_PERSIST_COMM.x1019_synchronousCounterOverflowValue, .attribute = ODA_SDO_RW, .dataLength = 1},
+    .o_1200_SDOServerParameter = {{.dataOrig = &OD_RAM.x1200_SDOServerParameter.highestSub_indexSupported, .subIndex = 0, .attribute = ODA_SDO_R, .dataLength = 1}, {.dataOrig = &OD_RAM.x1200_SDOServerParameter.COB_IDClientToServerRx, .subIndex = 1, .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB, .dataLength = 4}, {.dataOrig = &OD_RAM.x1200_SDOServerParameter.COB_IDServerToClientTx, .subIndex = 2, .attribute = ODA_SDO_R | ODA_TPDO | ODA_MB, .dataLength = 4}},
+    .o_1280_SDOClientParameter = {{.dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.highestSub_indexSupported, .subIndex = 0, .attribute = ODA_SDO_R, .dataLength = 1}, {.dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.COB_IDClientToServerTx, .subIndex = 1, .attribute = ODA_SDO_RW | ODA_TRPDO | ODA_MB, .dataLength = 4}, {.dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.COB_IDServerToClientRx, .subIndex = 2, .attribute = ODA_SDO_RW | ODA_TRPDO | ODA_MB, .dataLength = 4}, {.dataOrig = &OD_PERSIST_COMM.x1280_SDOClientParameter.node_IDOfTheSDOServer, .subIndex = 3, .attribute = ODA_SDO_RW, .dataLength = 1}},
+    .o_6071_torqueDemand = {.dataOrig = &OD_PERSIST_COMM.x6071_torqueDemand, .attribute = ODA_SDO_RW | ODA_MB, .dataLength = 2}};
 
 /*******************************************************************************
     Object dictionary
@@ -280,12 +124,10 @@ static OD_ATTR_OD OD_entry_t ODList[] = {
     {0x1200, 0x03, ODT_REC, &ODObjs.o_1200_SDOServerParameter, NULL},
     {0x1280, 0x04, ODT_REC, &ODObjs.o_1280_SDOClientParameter, NULL},
     {0x6071, 0x01, ODT_VAR, &ODObjs.o_6071_torqueDemand, NULL},
-    {0x0000, 0x00, 0, NULL, NULL}
-};
+    {0x0000, 0x00, 0, NULL, NULL}};
 
 static OD_t _OD = {
     (sizeof(ODList) / sizeof(ODList[0])) - 1,
-    &ODList[0]
-};
+    &ODList[0]};
 
 OD_t *OD = &_OD;
