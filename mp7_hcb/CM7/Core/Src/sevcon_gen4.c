@@ -3,8 +3,8 @@
  *
  * Library for the sevcon Gen4 motor controller
  *
- *  Last Modified: Oct 21, 2026
- *      By Author: montemayorm
+ *  Last Modified: Dec 3, 2026
+ *      By Author: eltonmemini
  *
  *  Created on: Oct 21, 2026
  *      Author: montemayorm
@@ -99,6 +99,18 @@ Sevcon_Status_t Sevcon_Init(Sevcon_Handle_t *handle,
     // Monitor HCB node 2 with a 300 ms heartbeat timeout.
     uint8_t heartbeat_consumer[4] = {0x2C, 0x01, 0x02, 0x00};
     if (write_SDO(SDO_C, handle->node_id, 0x1016, 1, heartbeat_consumer, sizeof(heartbeat_consumer)) != CO_SDO_AB_NONE)
+    {
+        return SEVCON_ERROR;
+    }
+
+    uint8_t canbus_fault_detection = 0x01; // enables CAN bus fault detection
+    if (write_SDO(SDO_C, handle->node_id, 0x5901, 1, &canbus_fault_detection, sizeof(canbus_fault_detection)) != CO_SDO_AB_NONE)
+    {
+        return SEVCON_ERROR;
+    }
+
+    uint8_t canbus_fault_response = 0x 00; // CURRENTLY OFF!! TALK TO FIGURE OUT WHAT WE WANT!!!
+    if (write_SDO(SDO_C, handle->node_id, 0x5902, 1, &canbus_fault_detection, sizeof(canbus_fault_detection)) != CO_SDO_AB_NONE)
     {
         return SEVCON_ERROR;
     }
