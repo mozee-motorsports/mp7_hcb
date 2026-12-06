@@ -17,7 +17,6 @@
  */
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
-#include <CO_app_STM32.h>
 #include "main.h"
 #include "fdcan.h"
 #include "tim.h"
@@ -32,6 +31,7 @@
 #include <stdarg.h>
 #include "mp7_fdcan.h"
 #include "mp7_hcb.h"
+#include "sevcon_gen4.h"
 
 #include "301/CO_NMT_Heartbeat.h"
 #include "CANopen.h"
@@ -197,7 +197,9 @@ int main(void)
   // SEVCON init
   // Configure the Sevcon safety limits and put them into a Sevcon_SafetyLimits_t structure
   Sevcon_SafetyLimits_t limits; // edit this structure with your desired safety limits
-  if (Sevcon_Init(&sevcon, canopenNodeSTM32.canOpenStack, sevcon_node_id, &limits) != SEVCON_OK)
+
+  Sevcon_Handle_t sevcon;
+  if (Sevcon_Init(&sevcon, canopenNodeSTM32.canOpenStack, 2, &limits) != SEVCON_OK)
   {
     Error_Handler();
   }

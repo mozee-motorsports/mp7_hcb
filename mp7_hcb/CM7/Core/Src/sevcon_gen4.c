@@ -109,8 +109,8 @@ Sevcon_Status_t Sevcon_Init(Sevcon_Handle_t *handle,
         return SEVCON_ERROR;
     }
 
-    uint8_t canbus_fault_response = 0x 00; // CURRENTLY OFF!! TALK TO FIGURE OUT WHAT WE WANT!!!
-    if (write_SDO(SDO_C, handle->node_id, 0x5902, 1, &canbus_fault_detection, sizeof(canbus_fault_detection)) != CO_SDO_AB_NONE)
+    uint8_t canbus_fault_response = 0x00; // CURRENTLY OFF!! TALK TO FIGURE OUT WHAT WE WANT!!!
+    if (write_SDO(SDO_C, handle->node_id, 0x5902, 1, &canbus_fault_response, sizeof(canbus_fault_response)) != CO_SDO_AB_NONE)
     {
         return SEVCON_ERROR;
     }
